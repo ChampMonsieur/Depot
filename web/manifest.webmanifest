@@ -1,0 +1,16 @@
+{
+  "name": "Dépôt Champ Monsieur",
+  "short_name": "Dépôt",
+  "description": "Matériel disponible au dépôt Champ Monsieur et sur les chantiers : recherche, réservation, apports.",
+  "lang": "fr",
+  "start_url": "./#catalogue",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#004a99",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

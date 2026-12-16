@@ -1,0 +1,46 @@
+rules_version = '2';
+// Règles de sécurité de la base : à coller dans la console Firebase > Firestore Database > Règles.
+// Seuls les comptes à l'adresse confirmée et validés par l'administrateur voient et modifient le dépôt.
+service cloud.firestore {
+  match /databases/{base}/documents {
+    function connecte() { return request.auth != null && request.auth.token.email_verified == true; }
+    function moi() { return request.auth.uid; }
+    function admin() {
+      return connecte() && exists(/databases/$(base)/documents/meta/owner)
+        && get(/databases/$(base)/documents/meta/owner).data.uid == moi();
+    }
+    function acces() { return get(/databases/$(base)/documents/acces/$(moi())).data; }
+    function valide() {
+      return admin() || (connecte() && exists(/databases/$(base)/documents/acces/$(moi())) && acces().ok == true);
+    }
+    function responsable() { return admin() || (valide() && acces().get('resp', false) == true); }
+
+    // le premier compte qui ouvre le dépôt en devient l'administrateur ; ensuite, plus personne ne peut changer
+    match /meta/owner {
+      allow read: if connecte();
+      allow create: if connecte() && request.resource.data.uid == moi();
+    }
+    // fiche de chaque collègue : il remplit la sienne, l'administrateur peut les corriger
+    match /membres/{uid} {
+      allow read: if valide() || (connecte() && uid == moi());
+      allow create, update: if connecte() && (uid == moi() || admin());
+      allow delete: if admin();
+    }
+    // validation des comptes : seul l'administrateur décide
+    match /acces/{uid} {
+      allow read: if valide() || (connecte() && uid == moi());
+      allow write: if admin();
+    }
+    match /articles/{id} { allow read, write: if valide(); }
+    match /photos/{id} { allow read, write: if valide(); }
+    match /verrous/{id} { allow read, write: if valide(); }
+    match /chantiers/{id} {
+      allow read, create, update: if valide();
+      allow delete: if admin();
+    }
+    match /config/app {
+      allow read: if valide();
+      allow write: if responsable();
+    }
+  }
+}
