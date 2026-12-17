@@ -46,9 +46,8 @@ PATCHES = [
     # le nom et l'e-mail du compte sont connus avant d'afficher la fiche d'inscription
     ("boot=true;watch();if(me)user.profiles([me]).then(x=>Object.assign(PF,x)).catch(()=>{});",
      "if(me)await user.profiles([me]).then(x=>Object.assign(PF,x)).catch(()=>{});boot=true;watch();"),
-    # tant que sa fiche n'est pas enregistrée, chacun est invité à donner son nom (prérempli)
+    # tant que sa fiche n'est pas enregistrée, chacun est invité à la compléter (nom prérempli depuis le compte)
     ("k=ro?'ro':ready&&me&&!nom0()?'nom'", "k=ro?'ro':ready&&me&&!MB.get(me)?.nom?'nom'"),
-    ('<input id="nom0" required maxlength="60"', '<input id="nom0" required maxlength="60" value="\'+esc(nom0())+\'"'),
     # textes qui parlaient du compte Claude
     ("return f('<h1>Connecte-toi pour ouvrir le dépôt</h1><p>L’application te reconnaît grâce à ton compte Claude. Connecte-toi à Claude, puis recharge cette page. Le responsable du dépôt doit aussi t’avoir invité.</p>');",
      "return f('<h1>Connecte-toi pour ouvrir le dépôt</h1><p>Recharge la page pour afficher l’écran de connexion.</p>');"),
