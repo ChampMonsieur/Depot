@@ -42,5 +42,21 @@ service cloud.firestore {
       allow read: if valide();
       allow write: if responsable();
     }
+    // retours (problèmes, idées) : chacun écrit en son nom ; l'administrateur répond et les traite ;
+    // l'auteur ne peut que marquer la réponse comme vue
+    match /retours/{id} {
+      allow read: if valide();
+      allow create: if valide() && request.resource.data.by == moi();
+      allow update: if admin()
+        || (valide() && resource.data.by == moi()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu']));
+    }
+    // besoins (matériel recherché) : chacun écrit en son nom ; l'auteur, les responsables du dépôt
+    // et l'administrateur peuvent les modifier ou les supprimer
+    match /besoins/{id} {
+      allow read: if valide();
+      allow create: if valide() && request.resource.data.by == moi();
+      allow update, delete: if valide() && (resource.data.by == moi() || responsable());
+    }
   }
 }

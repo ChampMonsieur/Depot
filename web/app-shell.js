@@ -1,5 +1,5 @@
 /* Raccordement de l'application « Dépôt Champ Monsieur » à Firebase.
-   L'application a été écrite pour les artefacts Claude : elle demande window.claude.use('db'|'user'|'assets').
+   L'application a été écrite pour les artefacts Claude : elle demande window.claude.use('db'|'user'|'assets'|'downloads').
    Ce fichier fournit les mêmes objets, branchés sur Firebase (connexion, base Firestore), et affiche
    l'écran de connexion (e-mail + mot de passe, vérification de l'adresse, mot de passe oublié, Google). */
 (function () {
@@ -10,10 +10,28 @@
   ready = new Promise(r => (readyOk = r));
   const nul = () => Promise.resolve(null);
 
+  /* téléchargement d'un fichier fabriqué par la page (ex. bilan Excel) : data = Blob, texte, ArrayBuffer ou tableau d'octets */
+  const downloads = Object.freeze({
+    async save({ filename, data } = {}) {
+      if (data == null) throw Object.assign(new Error('Aucun contenu à télécharger.'), { code: 'invalid_argument' });
+      const blob = data instanceof Blob ? data : new Blob([data], { type: typeof data === 'string' ? 'text/plain;charset=utf-8' : 'application/octet-stream' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url;
+      a.download = String(filename || 'fichier').replace(/[\\/:*?"<>|]+/g, '-');
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  });
+
   /* ---------- objets attendus par l'application ---------- */
   window.claude = {
     use(name) {
       if (name === 'assets') return nul(); /* photos rangées dans la base, compressées */
+      if (name === 'downloads') return Promise.resolve(downloads);
       return ready.then(x => (x ? x[name] || null : null));
     }
   };

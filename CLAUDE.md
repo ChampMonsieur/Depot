@@ -29,5 +29,6 @@ Une modification demandée directement ici doit d'abord être faite dans l'artef
 
 - `web/app-shell.js` remplace `window.claude.use('db'|'user'|'assets')` des artefacts par Firebase (API Firestore compat).
   `acquire()` (verrou d'un article) est émulé dans la collection `verrous`. Les photos sont stockées dans `photos/`.
+  `claude.use('downloads')` renvoie `save({filename, data})`, qui télécharge le fichier via un lien `download`.
 - Le premier compte devenu administrateur est enregistré dans `meta/owner` (ne jamais le modifier).
 - Les données de l'artefact (version d'essai) et celles de l'application (vraie base) sont séparées.
