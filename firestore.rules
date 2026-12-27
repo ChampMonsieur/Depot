@@ -50,6 +50,8 @@ service cloud.firestore {
       allow update: if admin()
         || (valide() && resource.data.by == moi()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu']));
+      // remise à zéro du dépôt
+      allow delete: if admin();
     }
     // besoins (matériel recherché) : chacun écrit en son nom ; l'auteur, les responsables du dépôt
     // et l'administrateur peuvent les modifier ou les supprimer

@@ -1,6 +1,6 @@
 /* Application installable : la page s'ouvre même avec un réseau faible.
    Toujours la version en ligne d'abord ; la copie gardée ne sert que hors connexion. */
-const C = 'depot-7c4acda6f5';
+const C = 'depot-ef99c586a4';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'app-shell.js', 'firebase-config.js', 'manifest.webmanifest',
     'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js', 'icons/icon-192.png'])).catch(() => {}));
